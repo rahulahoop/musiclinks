@@ -57,6 +57,8 @@ export interface Settings {
   userAgent?: string
   /** Called for every match tried; outcome is 'hit', 'miss' or 'error'. */
   onLookup?: ((service: string, outcome: 'hit' | 'miss' | 'error') => void) | null
+  /** squigly.link partner key (sq_live_…). Without one, the Squigly step is skipped. */
+  squiglyKey?: string | null
 }
 
 export function configure(settings: Settings): void

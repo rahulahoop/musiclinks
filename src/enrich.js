@@ -2,7 +2,7 @@ import { getJson } from './http.js'
 import { sameWork } from './text.js'
 import { parseDeezerAlbum, parseDeezerTrack, parseItunes } from './parsers.js'
 import { expand } from './squigly.js'
-import { countLookup } from './config.js'
+import { countLookup, settings } from './config.js'
 
 const SEARCHES = {
   spotify: (q) => `https://open.spotify.com/search/${q}`,
@@ -152,7 +152,7 @@ async function fromMusicBrainz(item) {
 
 // Services Squigly can start from. Anything else goes through the Apple or
 // Deezer match, if there is one.
-const SQUIGLY_SOURCES = new Set(['apple', 'spotify', 'deezer', 'tidal', 'youtube'])
+const SQUIGLY_SOURCES = new Set(['apple', 'spotify', 'deezer', 'tidal', 'youtube', 'soundcloud'])
 
 // Every step is best effort: the entry is saved with whatever came back.
 export async function enrich(item, url, source) {
@@ -167,7 +167,7 @@ export async function enrich(item, url, source) {
     if (result.value.link) exact[platform] = result.value.link
   }
   const start = SQUIGLY_SOURCES.has(source) ? url : exact.apple ?? exact.deezer
-  if (start) {
+  if (start && settings.squiglyKey) {
     try {
       const found = await expand(start)
       const hit = found && sameWork(found, item)
