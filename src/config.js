@@ -5,11 +5,15 @@ export const settings = {
   userAgent: 'musiclinks/1 (+https://github.com/rahulahoop/musiclinks)',
   // (service, outcome) for every match tried, e.g. a Prometheus counter.
   onLookup: null,
+  // Partner key for squigly.link's API (sq_live_…). Without one, Squigly is
+  // skipped: anonymous link creation was switched off in November 2026.
+  squiglyKey: null,
 }
 
-export function configure({ userAgent, onLookup } = {}) {
+export function configure({ userAgent, onLookup, squiglyKey } = {}) {
   if (userAgent !== undefined) settings.userAgent = userAgent
   if (onLookup !== undefined) settings.onLookup = onLookup
+  if (squiglyKey !== undefined) settings.squiglyKey = squiglyKey || null
 }
 
 export function countLookup(service, outcome) {

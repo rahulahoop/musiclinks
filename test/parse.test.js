@@ -114,15 +114,17 @@ test('assertPublic refuses internal addresses', async () => {
 })
 
 test('parseSquigly keeps resolved services and what is still pending', () => {
-  const data = { title: 'T', artist: 'A', album: 'R', genre: 'Rock', release_date: '1984-04-30', artwork_url: 'https://x/1.jpg', pending: ['amazon'],
-    services: { spotify: { url: 'https://open.spotify.com/track/1' }, bandcamp: null, tidal: { url: null } } }
-  const found = parseSquigly(`<script>window.__SQUIGLY_LINK__ = ${JSON.stringify({ rendered_at: 1, data })};</script><script>x</script>`)
-  assert.deepEqual(found.links, { spotify: 'https://open.spotify.com/track/1' })
-  assert.deepEqual(found.pending, ['amazon'])
+  const found = parseSquigly({ slug: 'abc', url: 'https://squigly.link/song/a/t', title: 'T', artist: 'A', album: 'R', genre: 'Rock', release_date: '1984-04-30',
+    artwork_url: 'https://x/1.jpg', pending: ['amazon'], quiet: ['youtube'],
+    services: { spotify: { url: 'https://open.spotify.com/track/1' }, qobuz: { url: 'https://open.qobuz.com/track/2' }, bandcamp: null, tidal: { url: null } } })
+  assert.deepEqual(found.links, { spotify: 'https://open.spotify.com/track/1', qobuz: 'https://open.qobuz.com/track/2' })
+  assert.deepEqual(found.pending, ['amazon', 'youtube'])
+  assert.deepEqual([found.slug, found.page], ['abc', 'https://squigly.link/song/a/t'])
   assert.deepEqual([found.album, found.meta.genre, found.meta.released], ['R', 'Rock', '1984-04-30'])
-  const album = parseSquigly(`<script>window.__SQUIGLY_LINK__ = ${JSON.stringify({ data: { name: 'Record', artist: 'A', total_tracks: 10, description: 'The <i>best</i>', services: {} } })};</script>`)
+  const album = parseSquigly({ slug: 'x', name: 'Record', artist: 'A', total_tracks: 10, description: 'The <i>best</i>', services: {} })
   assert.deepEqual([album.title, album.meta.tracks, album.meta.description], ['Record', 10, 'The best'])
-  assert.equal(parseSquigly('<html></html>'), null)
+  assert.equal(parseSquigly({ error: 'not_found' }), null)
+  assert.equal(parseSquigly(null), null)
 })
 
 test('stripHtml', () => assert.equal(stripHtml('a&nbsp;<a href="x">b</a>'), 'a b'))

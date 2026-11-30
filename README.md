@@ -29,9 +29,10 @@ pickCover(r.artUrls)
 2. **Match.** Tracks and albums are matched by artist and title on iTunes and
    Deezer. Both have to agree (`sameWork`): a wrong album is worse than a
    missing one.
-3. **Expand.** [Squigly](https://squigly.link) turns an Apple, Spotify,
-   Deezer, TIDAL or YouTube link into exact links elsewhere. This uses its
-   anonymous tier, a few requests a window shared by everything on one IP.
+3. **Expand.** [Squigly](https://squigly.link/api) turns an Apple, Spotify,
+   Deezer, TIDAL, YouTube or SoundCloud link into exact links elsewhere,
+   Qobuz included. Its API needs a partner key (`configure({ squiglyKey })`,
+   30 requests a minute); without one this step is skipped.
 4. **MusicBrainz**, by ISRC or UPC, fills in what's still missing. In practice
    that's mostly Qobuz. It's queued at one request a second.
 5. **Search links** cover every service that's left (`exact: false`).
@@ -46,7 +47,8 @@ so a pasted link can't reach the server's own services.
 
 ## API
 
-- `configure({ userAgent, onLookup })`. `onLookup(service, outcome)` is called
+- `configure({ userAgent, onLookup, squiglyKey })`. Pass the Squigly key from
+  the environment, never from the source. `onLookup(service, outcome)` is called
   for every match tried, with outcome `'hit'`, `'miss'` or `'error'`. Wire it
   to a metrics counter.
 - `resolve(input)` returns the result described in `index.d.ts`.
