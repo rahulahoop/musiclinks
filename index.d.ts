@@ -82,6 +82,7 @@ export function unshorten(url: string): Promise<string>
 export function parseInput(input: string): { url: string | null; rest: string }
 export function splitTitle(text: string): { title: string; artist?: string }
 export function sameWork(a: { title?: string; artist?: string }, b: { title?: string; artist?: string }): boolean
+export function sameLink(a: string, b: string): boolean
 export function normal(s: string): string
 export function stripHtml(s: string): string
 export function decodeEntities(s: string): string
