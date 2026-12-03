@@ -152,6 +152,20 @@ async function fromMusicBrainz(item) {
 
 // Services Squigly can start from. Anything else goes through the Apple or
 // Deezer match, if there is one.
+// Same record on the same service: compare IDs, not region, slug or tracking params.
+export function sameLink(a, b) {
+  const key = (u) => {
+    let url
+    try { url = new URL(u) } catch { return String(u) }
+    const host = url.hostname.replace(/^(?:www|open|listen|music|m)\./, '')
+    const ids = url.pathname.split('/').filter((s) => /\d/.test(s) && !/^[a-z]{2}$/.test(s))
+    const id = url.searchParams.get('i') ?? url.searchParams.get('v') ?? ids.at(-1) ?? url.pathname.replace(/\/+$/, '')
+    const kind = /\/(track|album|song|playlist)\b/.exec(url.pathname)?.[1] ?? ''
+    return `${host}|${url.searchParams.has('i') ? 'track' : kind}|${id}`
+  }
+  return key(a) === key(b)
+}
+
 const SQUIGLY_SOURCES = new Set(['apple', 'spotify', 'deezer', 'tidal', 'youtube', 'soundcloud'])
 
 // Every step is best effort: the entry is saved with whatever came back.
@@ -170,7 +184,9 @@ export async function enrich(item, url, source) {
   if (start && settings.squiglyKey) {
     try {
       const found = await expand(start)
-      const hit = found && sameWork(found, item)
+      // Squigly naming the very link we sent is proof enough, whatever the
+      // credits say ("A, B" vs "A & B", 久野かおり vs Kaori Kuno).
+      const hit = found && (Object.values(found.links).some((l) => sameLink(l, start)) || sameWork(found, item))
       countLookup('squigly', hit ? 'hit' : 'miss')
       if (hit) {
         merge(item, found)

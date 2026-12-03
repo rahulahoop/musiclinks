@@ -38,14 +38,18 @@ export function normal(s) {
 
 // Loose on purpose (remaster tags, "The", feat. credits) but both title and
 // artist must agree: a wrong album cover is worse than a missing link.
+// Services join credits differently: "A & B", "A, B", "A feat. B", "A x B".
+const JOINERS = /\b(?:and|feat|ft|featuring|with|x|vs)\b/g
+const artistKey = (s) => normal(s).replace(JOINERS, ' ').replace(/\s+/g, ' ').trim()
+
 export function sameWork(a, b) {
-  const close = (x, y) => {
-    const [p, q] = [normal(x).replace(/^the /, ''), normal(y).replace(/^the /, '')]
+  const close = (x, y, key = normal) => {
+    const [p, q] = [key(x).replace(/^the /, ''), key(y).replace(/^the /, '')]
     if (!p || !q) return false
     // Bandcamp subdomains run the name together: nilsfrahm, Nils Frahm.
     return p === q || p.startsWith(`${q} `) || q.startsWith(`${p} `) || p.replaceAll(' ', '') === q.replaceAll(' ', '')
   }
-  return close(a.title, b.title) && close(a.artist, b.artist)
+  return close(a.title, b.title) && close(a.artist, b.artist, artistKey)
 }
 
 export function slugTitle(url) {

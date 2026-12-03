@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {
   assertPublic, buildLinks, configure, detect, enrich, fromUrl, getJson, isChallenge, metaTags, normal, openLink,
   parseBandcamp, parseGeneric, parseInput, parseItunes, parseMixcloud, parseSoundcloud, parseSpotify, parseSquigly,
-  pickCover, sameWork, slugTitle, splitTitle, stripHtml,
+  pickCover, sameLink, sameWork, slugTitle, splitTitle, stripHtml,
 } from '../index.js'
 
 test('parseInput finds a link anywhere and keeps the rest', () => {
@@ -21,6 +21,9 @@ test('sameWork tolerates tags and joined names, but not a different record', () 
   assert.ok(sameWork({ title: 'Spaces', artist: 'nilsfrahm' }, { title: 'Spaces (Special Edition)', artist: 'Nils Frahm' }))
   assert.ok(!sameWork({ title: 'Creep', artist: 'Radiohead' }, { title: 'Creep', artist: 'TLC' }))
   assert.ok(!sameWork({ title: 'Creep', artist: 'Radiohead' }, { title: 'Karma Police', artist: 'Radiohead' }))
+  const extraBeat = 'An Extra Beat for You and Me (Tim Heidecker Version)'
+  assert.ok(sameWork({ title: extraBeat, artist: 'This Is Lorelei, Tim Heidecker' }, { title: extraBeat, artist: 'This Is Lorelei & Tim Heidecker' }))
+  assert.ok(sameWork({ title: 'X', artist: 'A feat. B' }, { title: 'X', artist: 'A x B' }))
   assert.equal(normal('Beyoncé & Jay-Z'), 'beyonce and jay z')
 })
 
@@ -165,4 +168,13 @@ test('configure sets the User-Agent and lookup hook', async () => {
     globalThis.fetch = realFetch
     configure({ onLookup: null })
   }
+})
+
+test('sameLink compares service IDs, not region, slug or tracking params', () => {
+  const track = 'https://music.apple.com/us/album/an-extra-beat-for-you-and-me-tim-heidecker-version/1877035065?i=1877035506'
+  assert.ok(sameLink(track, 'https://music.apple.com/gb/album/whatever/1877035065?i=1877035506&uo=4'))
+  assert.ok(!sameLink(track, 'https://music.apple.com/us/album/an-extra-beat-for-you-and-me-tim-heidecker-version/1877035065'))
+  assert.ok(sameLink('https://www.deezer.com/track/3842058501', 'https://deezer.com/en/track/3842058501'))
+  assert.ok(!sameLink('https://www.deezer.com/track/3842058501', 'https://www.deezer.com/album/3842058501'))
+  assert.ok(sameLink('https://open.spotify.com/track/2LVt1T9gm0p1c41BJwmOLY?si=abc', 'https://open.spotify.com/intl-de/track/2LVt1T9gm0p1c41BJwmOLY'))
 })
